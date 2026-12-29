@@ -9,6 +9,12 @@ import chatRoutes from "./routes/chatRoutes";
 import messageRoutes from "./routes/messageRoutes";
 import userRoutes from "./routes/userRoutes";
 import { errorHandler } from "./middleware/errorHandler";
+import job from "./config/cron.js"; // or "./config/cron.js"
+
+if (process.env.NODE_ENV === "production") {
+  job.start();
+}
+
 
 const app = express();
 

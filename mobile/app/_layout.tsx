@@ -7,6 +7,7 @@ import AuthSync from "@/components/AuthSync";
 import { StatusBar } from "expo-status-bar";
 import * as Sentry from "@sentry/react-native";
 import SocketConnection from "@/components/SocketConnection";
+import PushNotifications from "@/components/PushNotifications";
 
 Sentry.init({
   dsn: "https://6c998e045dea34a424b5cdc8b375e6b4@o4509813037137920.ingest.de.sentry.io/4510696586477648",
@@ -47,6 +48,7 @@ export default Sentry.wrap(function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthSync />
         <SocketConnection />
+        <PushNotifications />
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#0D0D0F" } }}>
           <Stack.Screen name="(auth)" options={{ animation: "fade" }} />

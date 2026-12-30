@@ -4,7 +4,11 @@ import { QueryClient } from "@tanstack/react-query";
 import { Chat, Message, MessageSender } from "@/types";
 import * as Sentry from "@sentry/react-native";
 
-const SOCKET_URL = "https://whisper-ijeje.sevalla.app";
+const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL;
+
+if (!SOCKET_URL) {
+  throw new Error("Missing EXPO_PUBLIC_SOCKET_URL");
+}
 
 interface SocketState {
   socket: Socket | null;

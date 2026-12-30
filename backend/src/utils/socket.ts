@@ -8,6 +8,48 @@ import { User } from "../models/User";
 // store online users in memory: userId -> socketId
 export const onlineUsers: Map<string, string> = new Map();
 
+async function sendExpoPushNotifications(
+  pushTokens: string[],
+  title: string,
+  body: string,
+  data: Record<string, string>
+) {
+  if (pushTokens.length === 0) return;
+
+  const response = await fetch("https://exp.host/--/api/v2/push/send", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(
+      pushTokens.map((to) => ({
+        to,
+        title,
+        body,
+        sound: "default",
+        data,
+      }))
+    ),
+  });
+
+  const result = (await response.json()) as {
+    data?: Array<{ status?: string; message?: string; details?: unknown }>;
+  };
+
+  if (!response.ok) {
+    console.error("Expo push request failed", response.status, result);
+    return;
+  }
+
+  const errors = result.data?.filter((receipt) => receipt.status === "error") ?? [];
+  if (errors.length > 0) {
+    console.error("Expo push delivery rejected", errors);
+  } else {
+    console.log(`Expo push submitted for ${pushTokens.length} device token(s)`);
+  }
+}
+
 export const initializeSocket = (httpServer: HttpServer) => {
   const allowedOrigins = [
     "http://localhost:8081", // Expo mobile
@@ -96,6 +138,23 @@ export const initializeSocket = (httpServer: HttpServer) => {
         // also emit to participants' personal rooms (for chat list view)
         for (const participantId of chat.participants) {
           io.to(`user:${participantId}`).emit("new-message", message);
+
+          const participantIdString = participantId.toString();
+          if (participantIdString === userId || onlineUsers.has(participantIdString)) continue;
+
+          const recipient = await User.findById(participantIdString).select("name pushTokens");
+          if (!recipient?.pushTokens?.length) continue;
+
+          const sender = message.sender as unknown as { name?: string };
+          await sendExpoPushNotifications(
+            recipient.pushTokens,
+            sender.name || "New message",
+            text,
+            {
+              chatId: chatId.toString(),
+              messageId: message._id.toString(),
+            }
+          );
         }
       } catch (error) {
         socket.emit("socket-error", { message: "Failed to send message" });

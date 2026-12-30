@@ -5,6 +5,7 @@ export interface IUser extends Document {
   name: string;
   email: string;
   avatar: string;
+  pushTokens: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,6 +32,10 @@ const UserSchema = new Schema<IUser>(
     avatar: {
       type: String,
       default: "",
+    },
+    pushTokens: {
+      type: [String],
+      default: [],
     },
   },
   {

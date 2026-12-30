@@ -3,7 +3,11 @@ import * as Sentry from "@sentry/react-native";
 import { useAuth } from "@clerk/expo";
 import { useCallback } from "react";
 
-const API_URL = "https://whisper-ijeje.sevalla.app/api";
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+if (!API_URL) {
+  throw new Error("Missing EXPO_PUBLIC_API_URL");
+}
 
 // this is the same thing we did with useEffect setup but it's optimized version - it's better!!
 

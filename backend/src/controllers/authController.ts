@@ -52,3 +52,43 @@ export async function authCallback(req: Request, res: Response, next: NextFuncti
     next(error);
   }
 }
+
+export async function registerPushToken(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+
+    if (!token) {
+      res.status(400).json({ message: "Push token is required" });
+      return;
+    }
+
+    await User.findByIdAndUpdate(req.userId, {
+      $addToSet: { pushTokens: token },
+    });
+
+    res.status(200).json({ registered: true });
+  } catch (error) {
+    res.status(500);
+    next(error);
+  }
+}
+
+export async function removePushToken(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+
+    if (!token) {
+      res.status(400).json({ message: "Push token is required" });
+      return;
+    }
+
+    await User.findByIdAndUpdate(req.userId, {
+      $pull: { pushTokens: token },
+    });
+
+    res.status(200).json({ registered: false });
+  } catch (error) {
+    res.status(500);
+    next(error);
+  }
+}
